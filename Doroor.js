@@ -1,10 +1,13 @@
 
-// ديرة الدرور V8 - Public Edition
+// ========================================
+// ديرة الدرور V8.1 - Public Edition
+// ========================================
 
 const fm = FileManager.local();
+
 const path = fm.joinPath(
   fm.documentsDirectory(),
-  "DorCircleV4.jpg"
+  "DoroorPublic.jpg"
 );
 
 const BG = "#202923";
@@ -20,21 +23,28 @@ const ZOOM = 2.5;
 const LENS = 95;
 const DAY = 86400000;
 
+// ========================================
 // تحميل الصورة تلقائياً من GitHub
+// ========================================
 
 const imageURL =
-  "https://raw.githubusercontent.com/abod1206868-design/doroor/main/doroor.jpg";
+  "https://raw.githubusercontent.com/abod1206868-design/doroor/main/IMG_2561.jpeg";
 
 if (!fm.fileExists(path)) {
+
   const request = new Request(imageURL);
   request.timeoutInterval = 20;
+
   const image = await request.loadImage();
-  fm.writeImage(path, image);
+
+  fm.writeImage(path,image);
 }
 
 const original = fm.readImage(path);
 
+// ========================================
 // التاريخ بتوقيت الإمارات
+// ========================================
 
 const now = new Date();
 const df = new DateFormatter();
@@ -57,7 +67,9 @@ if(m === 2 && d === 29){
   dialDay = 58.5;
 }
 
+// ========================================
 // حساب سهيل والدرور
+// ========================================
 
 const referenceYear =
   m > 8 || (m === 8 && d >= 15)
@@ -90,15 +102,22 @@ let season;
 let seasonDay;
 
 if(elapsed < 100){
+
   season = "الصفري";
   seasonDay = elapsed;
+
 }else if(elapsed < 200){
+
   season = "الشتاء";
   seasonDay = elapsed-100;
+
 }else if(elapsed < 300){
+
   season = "الصيف";
   seasonDay = elapsed-200;
+
 }else{
+
   season = "القيظ";
   seasonDay = elapsed-300;
 }
@@ -115,7 +134,9 @@ const dorLength = elapsed >= 360
   ? (Date.UTC(referenceYear+1,7,15)-start)/DAY-360
   : 10;
 
+// ========================================
 // الطوالع النجمية
+// ========================================
 
 const stars = [
   [1,2,"الشولة"],
@@ -151,6 +172,7 @@ const stars = [
 let currentStar = "القلب";
 
 for(const [month,day,name] of stars){
+
   if(
     m > month ||
     (m === month && d >= day)
@@ -159,7 +181,9 @@ for(const [month,day,name] of stars){
   }
 }
 
+// ========================================
 // حساب طور القمر
+// ========================================
 
 const lunarCycle = 29.530588853;
 
@@ -199,7 +223,9 @@ const moonIndex =
 const moonName = moonNames[moonIndex];
 const moonIcon = moonIcons[moonIndex];
 
+// ========================================
 // رسم الدائرة الأصلية
+// ========================================
 
 const ctx = new DrawContext();
 
@@ -229,6 +255,7 @@ ctx.setFillColor(new Color(BG));
 for(const [x,y,a,b] of corners){
 
   const p = new Path();
+
   p.move(new Point(x,y));
 
   for(let i=0;i<=100;i++){
@@ -246,7 +273,9 @@ for(const [x,y,a,b] of corners){
   ctx.fillPath();
 }
 
+// ========================================
 // العقرب الأحمر
+// ========================================
 
 const offset = 165;
 
@@ -275,7 +304,9 @@ ctx.strokePath();
 ctx.setFillColor(RED);
 ctx.fillEllipse(new Rect(497,497,6,6));
 
+// ========================================
 // العدسة المكبرة ×2.5
+// ========================================
 
 const lensX = Math.round(tipX);
 const lensY = Math.round(tipY);
@@ -363,7 +394,9 @@ ctx.fillEllipse(
   new Rect(lensX-3,lensY-3,6,6)
 );
 
+// ========================================
 // تصميم الويدجت
+// ========================================
 
 const widget = new ListWidget();
 
@@ -380,7 +413,9 @@ dial.imageSize = new Size(225,225);
 
 widget.addSpacer(3);
 
+// ========================================
 // تنسيق الكتابة
+// ========================================
 
 function txt(
   parent,value,size,color,bold=false
@@ -406,12 +441,15 @@ function center(value,size,color,bold=false){
   );
 
   t.centerAlignText();
+
   return t;
 }
 
 function symbol(parent,name,size){
 
-  const s = SFSymbol.named(name);
+  const s = SFSymbol.named(name)
+    || SFSymbol.named("cloud.fill");
+
   const img = parent.addImage(s.image);
 
   img.imageSize = new Size(size,size);
@@ -440,7 +478,9 @@ function divider(){
   widget.addSpacer(4);
 }
 
+// ========================================
 // التاريخ والدر الحالي
+// ========================================
 
 df.locale = "ar_AE";
 df.dateFormat = "EEEE، d MMMM yyyy";
@@ -461,7 +501,9 @@ center(
 
 divider();
 
+// ========================================
 // المعلومات الفلكية
+// ========================================
 
 const astro = widget.addStack();
 
@@ -522,7 +564,9 @@ astro.addSpacer();
 
 divider();
 
-// تحديد موقع المستخدم
+// ========================================
+// تحديد الموقع الجغرافي
+// ========================================
 
 let lat = 24.45;
 let lon = 54.65;
@@ -558,7 +602,9 @@ try{
 
 }catch(e){}
 
-// حالة الجو دون درجات الحرارة
+// ========================================
+// حالة الجو
+// ========================================
 
 function weather(code,isDay){
 
@@ -626,7 +672,9 @@ function windDirection(deg){
   return dirs[Math.round(deg/45)%8];
 }
 
-// جلب بيانات الطقس
+// ========================================
+// بيانات الطقس دون درجات الحرارة
+// ========================================
 
 try{
 
@@ -638,10 +686,12 @@ try{
     +"weather_code,is_day,"
     +"wind_speed_10m,wind_direction_10m"
     +"&daily=precipitation_probability_max"
+    +"&wind_speed_unit=kmh"
     +"&timezone=Asia%2FDubai"
     +"&forecast_days=1";
 
   const req = new Request(url);
+
   req.timeoutInterval = 8;
 
   const data = await req.loadJSON();
@@ -695,6 +745,7 @@ try{
     col.spacing = 1;
 
     const image = symbol(col,icon,12);
+
     image.centerAlignImage();
 
     const v = txt(
@@ -712,7 +763,9 @@ try{
 
   metric(
     "drop.fill",
-    c.relative_humidity_2m+"%",
+    c.relative_humidity_2m == null
+      ? "—"
+      : c.relative_humidity_2m+"%",
     "الرطوبة"
   );
 
@@ -720,15 +773,21 @@ try{
 
   metric(
     "wind",
-    Math.round(c.wind_speed_10m)+" كم/س",
-    windDirection(c.wind_direction_10m)
+    c.wind_speed_10m == null
+      ? "—"
+      : Math.round(c.wind_speed_10m)+" كم/س",
+    c.wind_direction_10m == null
+      ? "الرياح"
+      : windDirection(c.wind_direction_10m)
   );
 
   stats.addSpacer();
 
   metric(
     "cloud.rain.fill",
-    daily.precipitation_probability_max[0]+"%",
+    daily.precipitation_probability_max[0] == null
+      ? "—"
+      : daily.precipitation_probability_max[0]+"%",
     "الأمطار"
   );
 
@@ -744,9 +803,13 @@ try{
   center(city,9,MUTED);
 }
 
+widget.addSpacer(3);
+
 center("الطقس: Open-Meteo",7,MUTED);
 
+// ========================================
 // التحديث التلقائي
+// ========================================
 
 widget.refreshAfterDate =
   new Date(Date.now()+15*60*1000);
